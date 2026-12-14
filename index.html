@@ -2,102 +2,94 @@
 <!DOCTYPE html>
 <html lang="lv">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Brocēnu ēku statistika</title>
-  <link rel="stylesheet" href="https://js.arcgis.com/4.32/esri/themes/light/main.css">
-  <script src="https://js.arcgis.com/4.32/"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f1f3f5;
-      padding: 30px;
-    }
-    main {
-      max-width: 700px;
-      margin: auto;
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-    }
-    .card {
-      background: #eef5f7;
-      padding: 20px;
-      margin: 15px 0;
-      border-radius: 8px;
-    }
-    .number {
-      font-size: 32px;
-      font-weight: bold;
-    }
-    button {
-      padding: 12px 20px;
-      background: #087e8b;
-      color: white;
-      border: 0;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brocēnu ēku skaitītājs</title>
+<link rel="stylesheet" href="https://js.arcgis.com/4.32/esri/themes/light/main.css">
+<script src="https://js.arcgis.com/4.32/"></script>
+<style>
+body {font-family:Arial,sans-serif;background:#f1f3f5;padding:25px}
+main {max-width:750px;margin:auto;background:white;padding:30px;border-radius:12px}
+.card {background:#eef5f7;padding:18px;margin:15px 0;border-radius:8px}
+.number {font-size:32px;font-weight:bold}
+input {padding:12px;width:65%;max-width:350px}
+button {padding:12px;background:#087e8b;color:white;border:0;border-radius:6px;cursor:pointer}
+</style>
 </head>
 <body>
 <main>
-  <h1>Brocēnu ēku statistika</h1>
-  <p>Ēku datu analīze, izmantojot ArcGIS Maps SDK for JavaScript.</p>
+<h1>Brocēnu ēku skaitītājs</h1>
+<p>Objektu atlase un skaita aprēķināšana ar ArcGIS Maps SDK for JavaScript.</p>
 
-  <div class="card">
-    <h3>Kopējais ēku skaits</h3>
-    <div class="number" id="total">Ielādē...</div>
-  </div>
+<div class="card">
+<h3>Kopējais ēku skaits</h3>
+<div class="number" id="total">Ielādē...</div>
+</div>
 
-  <div class="card">
-    <h3>Ēkas ar Join_Count > 1</h3>
-    <div class="number" id="filtered">Ielādē...</div>
-  </div>
+<div class="card">
+<h3>Atlasīto ēku skaits</h3>
+<div class="number" id="selected">Ielādē...</div>
+</div>
 
-  <button id="refresh">Atjaunot statistiku</button>
-  <p id="status">Savienojas ar ArcGIS Online...</p>
+<h3>Atlases nosacījums</h3>
+<input id="condition" value="Join_Count > 1">
+<button id="calculate">Atlasīt un skaitīt</button>
+
+<p id="status">Ielādē ArcGIS datus...</p>
 </main>
 
 <script>
 require(["esri/layers/FeatureLayer"], function(FeatureLayer) {
 
-  const layer = new FeatureLayer({
-    url: "https://services.arcgis.com/DIKWh1SUr7cpgam6/arcgis/rest/services/Darbs_NR1_broceni/FeatureServer/8"
-  });
+const layer = new FeatureLayer({
+url: "https://services.arcgis.com/DIKWh1SUr7cpgam6/arcgis/rest/services/Darbs_NR1_broceni/FeatureServer/8"
+});
 
-  async function calculateStatistics() {
-    const status = document.getElementById("status");
-    const total = document.getElementById("total");
-    const filtered = document.getElementById("filtered");
+async function initialize() {
+try {
+await layer.load();
 
-    status.textContent = "Notiek datu ielāde...";
+const total = await layer.queryFeatureCount({
+where: "1=1"
+});
 
-    try {
-      const allCount = await layer.queryFeatureCount({
-        where: "1=1"
-      });
+document.getElementById("total").textContent = total;
 
-      const filteredCount = await layer.queryFeatureCount({
-        where: "Join_Count > 1"
-      });
+await calculate();
 
-      total.textContent = allCount;
-      filtered.textContent = filteredCount;
-      status.textContent = "Statistika veiksmīgi atjaunota.";
+} catch(error) {
+document.getElementById("status").textContent =
+"Datu ielādes kļūda: " + error.message;
+}
+}
 
-    } catch (error) {
-      status.textContent = "Neizdevās ielādēt datus. Pārbaudi datu slāņa pieejamību.";
-      total.textContent = "—";
-      filtered.textContent = "—";
-    }
-  }
+async function calculate() {
+const condition = document.getElementById("condition").value.trim();
+const status = document.getElementById("status");
 
-  document.getElementById("refresh").addEventListener(
-    "click", calculateStatistics
-  );
+if (!condition) {
+status.textContent = "Ievadi atlases nosacījumu.";
+return;
+}
 
-  calculateStatistics();
+status.textContent = "Notiek objektu atlase...";
+
+try {
+const count = await layer.queryFeatureCount({
+where: condition
+});
+
+document.getElementById("selected").textContent = count;
+status.textContent = "Atlase veiksmīga.";
+
+} catch(error) {
+status.textContent = "Nepareizs atlases nosacījums.";
+}
+}
+
+document.getElementById("calculate").addEventListener("click", calculate);
+
+initialize();
 });
 </script>
 </body>
