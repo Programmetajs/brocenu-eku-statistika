@@ -1,3 +1,4 @@
+
 require([
     "esri/WebMap",
     "esri/views/MapView",
@@ -5,10 +6,10 @@ require([
 ], function (WebMap, MapView, reactiveUtils) {
 
     const webmap = new WebMap({
-    portalItem: {
-        id: "02941c0a22cc4fbfa46da8e080e55e03"
-    }
-});
+        portalItem: {
+            id: "02941c0a22cc4fbfa46da8e080e55e03"
+        }
+    });
 
     const view = new MapView({
         container: "viewDiv",
@@ -30,20 +31,12 @@ require([
     }
 
     view.when(async function () {
-console.log("BROČĒNU KARTES SLĀŅI:");
 
-webmap.allLayers.forEach(layer => {
-    console.log({
-        nosaukums: layer.title,
-        tips: layer.type,
-        id: layer.id,
-        url: layer.url
-    });
-});
         const buildings = webmap.allLayers.find(
-    layer => layer.type === "feature" &&
-             layer.title === "Buildings"
-);
+            layer =>
+                layer.type === "feature" &&
+                layer.title === "Buildings"
+        );
 
         if (!buildings) {
             throw new Error("Ēku slānis nav atrasts!");
@@ -51,14 +44,13 @@ webmap.allLayers.forEach(layer => {
 
         await buildings.load();
 
-        const areaField = buildings.fields.find(
-            field =>
-                field.name.toLowerCase() === "buildingarea" ||
-                field.alias === "Ēkas platība (m²)"
+        // Atrodam ēku kontūru garuma lauku
+        const lengthField = buildings.fields.find(
+            field => field.name === "Shape__Length"
         );
 
-        if (!areaField) {
-            throw new Error("Ēku platības lauks nav atrasts!");
+        if (!lengthField) {
+            throw new Error("Ēku garuma lauks nav atrasts!");
         }
 
         async function updateStatistics() {
@@ -80,13 +72,13 @@ webmap.allLayers.forEach(layer => {
                     },
                     {
                         statisticType: "sum",
-                        onStatisticField: areaField.name,
-                        outStatisticFieldName: "total_area"
+                        onStatisticField: lengthField.name,
+                        outStatisticFieldName: "total_length"
                     },
                     {
                         statisticType: "avg",
-                        onStatisticField: areaField.name,
-                        outStatisticFieldName: "average_area"
+                        onStatisticField: lengthField.name,
+                        outStatisticFieldName: "average_length"
                     }
                 ];
 
@@ -94,20 +86,21 @@ webmap.allLayers.forEach(layer => {
 
                 if (currentRequest !== requestId) return;
 
-                const stats = result.features[0]?.attributes || {};
+                const stats =
+                    result.features[0]?.attributes || {};
 
                 document.getElementById("buildingCount").textContent =
                     format.format(stats.building_count ?? 0);
 
                 document.getElementById("totalArea").textContent =
-                    stats.total_area == null
+                    stats.total_length == null
                         ? "—"
-                        : format.format(stats.total_area);
+                        : format.format(stats.total_length);
 
                 document.getElementById("averageArea").textContent =
-                    stats.average_area == null
+                    stats.average_length == null
                         ? "—"
-                        : format.format(stats.average_area);
+                        : format.format(stats.average_length);
 
             } catch (error) {
                 if (currentRequest === requestId) {

@@ -1,14 +1,16 @@
+
 * {
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     margin: 0;
     padding: 0;
     width: 100%;
     height: 100%;
-    font-family: Arial, sans-serif;
-    background: #f4f5f7;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #eef2f5;
 }
 
 body {
@@ -16,58 +18,112 @@ body {
     flex-direction: column;
 }
 
+/* Galvene */
 header {
-    background: #742bb5;
-    color: white;
-    padding: 15px;
+    background: linear-gradient(110deg, #142d46, #176b78);
+    color: #ffffff;
+    padding: 20px;
     text-align: center;
+    box-shadow: 0 3px 12px rgba(15, 40, 60, 0.2);
+    border-bottom: 4px solid #45c2b1;
 }
 
 header h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: 0.5px;
 }
 
+/* Statistikas panelis */
 #statistics {
     display: flex;
-    gap: 15px;
-    padding: 15px;
+    gap: 20px;
+    padding: 18px 20px;
+    background: #eef2f5;
 }
 
+/* Statistikas kartītes */
 .stat {
     flex: 1;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
+    min-width: 0;
+    position: relative;
+    background: #ffffff;
+    padding: 24px 18px;
+    border-radius: 12px;
     text-align: center;
-    box-shadow: 0 2px 8px #00000020;
-    border-top: 4px solid #742bb5;
+    border: 1px solid #dce5eb;
+    border-bottom: 4px solid #45b8ad;
+    box-shadow: 0 4px 12px rgba(25, 55, 75, 0.09);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px rgba(25, 55, 75, 0.15);
+}
+
+/* Kartīšu virsraksti */
 .stat h3 {
-    margin: 0 0 12px;
+    margin: 0 0 14px;
     font-size: 16px;
-    color: #555;
+    font-weight: 600;
+    color: #526575;
 }
 
+/* Nelieli vizuālie simboli */
+.stat:nth-child(1) h3::before {
+    content: "▦ ";
+    color: #238d91;
+    font-size: 19px;
+}
+
+.stat:nth-child(2) h3::before {
+    content: "↔ ";
+    color: #238d91;
+    font-size: 19px;
+}
+
+.stat:nth-child(3) h3::before {
+    content: "◉ ";
+    color: #238d91;
+    font-size: 19px;
+}
+
+/* Statistikas vērtības */
 .stat span {
-    font-size: 30px;
-    font-weight: bold;
-    color: #742bb5;
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    color: #176b78;
+    letter-spacing: 0.3px;
 }
 
+/* Karte */
 #viewDiv {
     flex: 1;
     min-height: 0;
     width: 100%;
+    border-top: 1px solid #d5e0e6;
 }
 
-@media (max-width: 600px) {
+/* Pielāgošana mobilajām ierīcēm */
+@media (max-width: 700px) {
     #statistics {
         flex-direction: column;
+        gap: 12px;
+        padding: 12px;
     }
 
     .stat {
-        padding: 10px;
+        padding: 16px;
+    }
+
+    .stat span {
+        font-size: 26px;
+    }
+
+    header h1 {
+        font-size: 21px;
     }
 }
